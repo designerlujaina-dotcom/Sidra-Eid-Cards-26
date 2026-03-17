@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>بطاقة رمضان</title>
+
+  <style>
+    /* تحميل الخط */
+    @font-face {
+      font-family: 'GESS';
+      src: url('GE-SS.ttf') format('truetype');
+    }
+
+    body {
+      text-align: center;
+      background: #f5f5f5;
+      padding-top: 40px;
+      font-family: 'GESS';
+    }
+
+    input {
+      padding: 12px;
+      width: 260px;
+      font-size: 18px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-family: 'GESS';
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      background-color: #0d3b66;
+      color: white;
+      cursor: pointer;
+      margin-left: 10px;
+      font-family: 'GESS';
+    }
+
+    canvas {
+      margin-top: 25px;
+      border-radius: 15px;
+      width: 400px; /* عرض فقط */
+      height: auto;
+    }
+
+    #downloadBtn {
+      display: none;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>اكتب اسمك لتحصل على بطاقة العيد</h2>
+
+  <input type="text" id="nameInput" placeholder="اكتب اسمك هنا">
+  <button onclick="generateCard()">إنشاء البطاقة</button>
+
+  <br>
+
+  <!-- المقاس الحقيقي -->
+  <canvas id="cardCanvas" width="1080" height="1350"></canvas>
+
+  <br>
+
+  <button id="downloadBtn" onclick="downloadImage()">تحميل الصورة</button>
+
+  <script>
+    async function generateCard() {
+      const name = document.getElementById("nameInput").value.trim();
+      if (!name) return;
+
+      const canvas = document.getElementById("cardCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const background = new Image();
+      background.src = "background.jpg";
+
+      background.onload = async function () {
+
+        // التأكد من تحميل الخط
+        await document.fonts.load("70px GESS");
+
+        // تنظيف الكانفس
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // رسم الخلفية
+        ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+
+        // إعداد النص
+        ctx.fillStyle = "white";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.direction = "rtl";
+        ctx.shadowBlur = 0;
+
+        let fontSize = 40;
+        const maxWidth = 850;
+
+        ctx.font = `bold ${fontSize}px GESS`;
+
+        // تصغير الخط إذا الاسم طويل
+        while (ctx.measureText(name).width > maxWidth && fontSize > 40) {
+          fontSize -= 4;
+          ctx.font = `bold ${fontSize}px GESS`;
+        }
+
+        const centerX = canvas.width / 2;
+        const positionY = canvas.height * 0.80;
+
+        // رسم الاسم
+        ctx.fillText(name, centerX, positionY);
+
+        // إظهار زر التحميل
+        document.getElementById("downloadBtn").style.display = "inline-block";
+      };
+    }
+
+    function downloadImage() {
+      const canvas = document.getElementById("cardCanvas");
+
+      const link = document.createElement("a");
+      link.download = "ramadan-card.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+  </script>
+
+</body>
+</html>
